@@ -1,0 +1,154 @@
+# Arquitetura da Análise de Apólices, a mesma da aba "Arquitetura & valor" do app
+# (src/app/frontend/src/pages/Arquitetura.tsx), com o agente desenhado como peça
+# própria. Formato em docs/metadados.md, seção "Arquitetura".
+
+titulo: Arquitetura da solução
+subtitulo: >-
+  Os PDFs ficam num Volume do Unity Catalog e toda a leitura, extração, regra e
+  comparação roda em SQL no warehouse, com AI Functions. O app só consulta o
+  resultado e chama o agente e o Genie.
+
+principal:
+  titulo: O que está rodando nesta demo
+  descricao: >-
+    Pipeline em SQL (ai_parse_document → ai_query → regras Delta → comparação por
+    LLM) e um Databricks App com agente de ferramentas e Genie por cima das tabelas.
+
+  nos:
+    - id: fontes
+      icone: "📁"
+      nome: Documentos de seguros
+      detalhe: Apólices · boletos · e-mails · propostas
+      cor: cinza
+      papel: >-
+        Os 13 PDFs fictícios da BricksCare (Frota e Cyber), um deles um boleto
+        escaneado, sem texto. Num cliente, chegam pelo conector do Google Drive ou
+        do SharePoint, sem download manual.
+
+    - id: volume
+      icone: "🗂️"
+      nome: Unity Catalog Volume
+      detalhe: "`documentos/frota` · `documentos/cyber`"
+      cor: verde
+      papel: >-
+        Guarda os PDFs com permissão e auditoria do Unity Catalog; o upload da aba
+        "Processar ao vivo" grava em `documentos/ao_vivo`.
+      recursos:
+        - tipo: volume
+          nome: field_toolbox_catalog.analise_apolices.documentos
+
+    - id: ai
+      icone: "🔎"
+      nome: AI Functions no SQL
+      detalhe: "`ai_parse_document` · `ai_query` + JSON Schema"
+      cor: vermelho
+      pills: [OCR, tabelas, layout livre]
+      papel: >-
+        Lê qualquer layout (inclusive imagem) com ai_parse_document e extrai os
+        mesmos campos de toda apólice com ai_query no GPT-5.5, sem template por
+        seguradora.
+      recursos:
+        - tipo: warehouse
+          id: 9fc569e6e984dcde
+          rotulo: Warehouse que executa o pipeline e as consultas do app
+        - tipo: endpoint
+          nome: databricks-gpt-5-5
+          rotulo: Extração estruturada e comparação cláusula a cláusula
+
+    - id: delta
+      icone: "🏛️"
+      nome: Tabelas Delta e Guia de Normas
+      detalhe: "`apolices` · `parcelas` · `achados_compliance` · `diferencas_renovacao`"
+      cor: verde
+      papel: >-
+        Modelo analítico das apólices e as regras N01 a N08 em SQL (prazo de
+        pagamento, emissão, prêmio, limite, parceiros, vigência, boleto). O time
+        de Seguros muda parâmetro na tabela de normas, sem código.
+      recursos:
+        - tipo: schema
+          nome: field_toolbox_catalog.analise_apolices
+        - tipo: tabela
+          nome: field_toolbox_catalog.analise_apolices.achados_compliance
+          rotulo: Um achado por apólice/boleto e regra, com evidência e ação
+        - tipo: tabela
+          nome: field_toolbox_catalog.analise_apolices.diferencas_renovacao
+          rotulo: Diferenças entre renovações classificadas pelo LLM
+
+    - id: app
+      icone: "⚡"
+      nome: Databricks App
+      detalhe: FastAPI · React · SSE
+      cor: laranja
+      papel: >-
+        Mostra o caminho do PDF ao parecer em oito telas, processa um PDF novo ao
+        vivo e gera o relatório executivo em streaming.
+      recursos:
+        - tipo: app
+          nome: analise-apolices
+
+    - id: agente
+      icone: "🤖"
+      nome: Agente de seguros
+      detalhe: Claude Sonnet 5.5 · tool calling no processo do app
+      cor: roxo
+      papel: >-
+        Decide sozinho entre consultar as tabelas em SQL e procurar no texto dos
+        PDFs, e responde citando apólice e arquivo de origem.
+      recursos:
+        - tipo: endpoint
+          nome: databricks-claude-sonnet-5-5
+
+    - id: genie
+      icone: "💬"
+      nome: Genie
+      detalhe: Perguntas em português sobre a carteira
+      cor: azul
+      papel: >-
+        Self-service sobre as mesmas tabelas, com instruções de negócio (o que é
+        apólice ativa, a data de referência da demo) e SQL visível.
+      recursos:
+        - tipo: genie
+          id: 01f1df973d311ea38e7b5f7fd78eab03
+
+  camadas:
+    - nos: [fontes, volume]
+      ligacao: {simbolo: "→", rotulo: upload}
+      seta_abaixo: READ_FILES
+    - nos: [ai, delta]
+      ligacao: {simbolo: "→", rotulo: campos extraídos}
+      seta_abaixo: SQL
+    - nos: [app]
+      seta_abaixo: true
+    - nos: [agente, genie]
+      ligacao: {simbolo: "+"}
+
+  componentes_titulo: Componentes Databricks usados
+  componentes:
+    - nome: Unity Catalog Volumes
+      descricao: Os PDFs originais e os enviados ao vivo, com permissão e auditoria
+      peca: volume
+      recursos: [{tipo: volume, nome: field_toolbox_catalog.analise_apolices.documentos}]
+    - nome: AI Functions
+      descricao: ai_parse_document para ler e ai_query com JSON Schema para extrair e comparar
+      peca: ai
+    - nome: DBSQL
+      descricao: Warehouse que roda o pipeline, as regras e as consultas do app
+      recursos: [{tipo: warehouse, id: 9fc569e6e984dcde}]
+    - nome: Unity Catalog
+      descricao: Tabelas Delta das apólices, achados e diferenças, com linhagem
+      peca: delta
+      recursos: [{tipo: schema, nome: field_toolbox_catalog.analise_apolices}]
+    - nome: Model Serving
+      descricao: GPT-5.5 para extração e comparação; Claude Sonnet 5.5 para o agente e o relatório
+      peca: agente
+      recursos:
+        - {tipo: endpoint, nome: databricks-gpt-5-5}
+        - {tipo: endpoint, nome: databricks-claude-sonnet-5-5}
+    - nome: Genie
+      descricao: Perguntas livres sobre vencimentos, prêmios e pendências
+      peca: genie
+      recursos: [{tipo: genie, id: 01f1df973d311ea38e7b5f7fd78eab03}]
+    - nome: Databricks Apps
+      descricao: A interface da demo, com o processamento ao vivo e o relatório em streaming
+      peca: app
+      recursos: [{tipo: app, nome: analise-apolices}]
