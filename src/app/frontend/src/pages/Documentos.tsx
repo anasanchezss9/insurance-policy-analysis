@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Car, FileText, ShieldHalf } from 'lucide-react'
 import { get, type Documento } from '../api'
-import { brl, dt, num, useI18n } from '../i18n'
+import { brl, dt, num, tv, useI18n } from '../i18n'
 import { Badge, BehindTheScenes, Card, ErrorBox, Loading, PageHeader } from '../components/ui'
 
 type Detalhe = {
@@ -123,13 +123,17 @@ function Field({ k, v }: { k: string; v: any }) {
 
 function Campos({ c }: { c: Record<string, any> | null }) {
   const { t } = useI18n()
+  const TIPO_LABEL: Record<string, string> = {
+    apolice: t('Policy', 'Apólice'), boleto: t('Invoice', 'Boleto'), email: t('Email', 'E-mail'), certificado: t('Certificate', 'Certificado'),
+    proposta: t('Proposal', 'Proposta'), condicoes_gerais: t('General conditions', 'Condições gerais'),
+  }
   if (!c) return <div className="text-terra-500">{t('No extraction.', 'Sem extração.')}</div>
   return (
     <div className="space-y-5">
       <div className="rounded-xl bg-brand-50 p-4 text-sm text-terra-700">{c.resumo_documento}</div>
       <div>
-        <Field k={t('Type', 'Tipo')} v={c.tipo_documento} />
-        <Field k={t('Line of business', 'Ramo')} v={c.ramo} />
+        <Field k={t('Type', 'Tipo')} v={TIPO_LABEL[c.tipo_documento] ?? c.tipo_documento} />
+        <Field k={t('Line of business', 'Ramo')} v={tv(c.ramo)} />
         <Field k={t('Policy no.', 'Nº apólice')} v={c.numero_apolice} />
         <Field k={t('Prior policy', 'Apólice anterior')} v={c.apolice_anterior} />
         <Field k={t('Insurer', 'Seguradora')} v={c.seguradora} />

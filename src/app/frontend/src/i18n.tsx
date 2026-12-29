@@ -73,6 +73,7 @@ const PT_EN: Record<string, string> = {
   'Renovação': 'Renewal',
   'Riscos Cibernéticos': 'Cyber risks',
   'Automóvel - Frota': 'Fleet auto',
+  'Automóvel Frota': 'Fleet auto',
   'Apólice': 'Policy',
   'Boleto': 'Invoice',
   'E-mail': 'Email',

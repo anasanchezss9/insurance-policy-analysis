@@ -147,7 +147,7 @@ function Timeline({ ap }: { ap: Apolice[] }) {
                   </div>
                   {a.situacao !== 'Substituída' && a.alerta_vencimento && (
                     <span className="absolute top-1/2 -translate-y-1/2 ml-2 text-xs font-semibold whitespace-nowrap" style={{ left: pos(ts(a.data_vencimento)) }}>
-                      {a.alerta_vencimento}
+                      {tv(a.alerta_vencimento)}
                     </span>
                   )}
                 </div>
