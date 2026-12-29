@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560" font-family="'DM Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5A6F77"/>
+    </marker>
+    <marker id="seta-clara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B9C4C8"/>
+    </marker>
+    <style>
+      .rotulo { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; fill: #C2412D; }
+      .titulo { font-size: 15px; font-weight: 700; fill: #1B3139; }
+      .texto { font-size: 11.5px; fill: #4A5F67; }
+      .caixa { fill: #FFFFFF; stroke: #DEDBD3; stroke-width: 1; }
+      .linha { stroke: #5A6F77; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="560" rx="18" fill="#F9F7F4"/>
+
+  <text x="40" y="52" font-size="22" font-weight="700" fill="#1B3139">Architecture: from the PDF to the compliance opinion</text>
+  <text x="40" y="78" font-size="13" fill="#4A5F67">The documents stay in a Unity Catalog Volume. Reading, extraction, rules, and comparison run as SQL on the warehouse; the app only queries the result.</text>
+
+  <rect x="40" y="118" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="40" y="118" width="6" height="104" rx="3" fill="#5A6F77"/>
+  <text x="62" y="144" class="rotulo">SOURCE</text>
+  <text x="62" y="168" class="titulo">Insurer PDFs</text>
+  <text x="62" y="190" class="texto">Fleet and cyber policies, invoices (one</text>
+  <text x="62" y="207" class="texto">scanned), broker emails, general conditions</text>
+  <rect x="460" y="118" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="460" y="118" width="6" height="104" rx="3" fill="#00A972"/>
+  <text x="482" y="144" class="rotulo">UNITY CATALOG</text>
+  <text x="482" y="168" class="titulo">Volume with the documents</text>
+  <text x="482" y="190" class="texto">field_toolbox_catalog.analise_apolices</text>
+  <text x="482" y="207" class="texto">documentos: permissions and audit per file</text>
+  <rect x="880" y="118" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="880" y="118" width="6" height="104" rx="3" fill="#FF3621"/>
+  <text x="902" y="144" class="rotulo">AI FUNCTIONS</text>
+  <text x="902" y="168" class="titulo">Read and extract, in SQL</text>
+  <text x="902" y="190" class="texto">ai_parse_document: OCR, tables, layout</text>
+  <text x="902" y="207" class="texto">ai_query + JSON Schema (GPT-5.5)</text>
+  <rect x="40" y="268" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="40" y="268" width="6" height="104" rx="3" fill="#FF8A73"/>
+  <text x="62" y="294" class="rotulo">APP</text>
+  <text x="62" y="318" class="titulo">Databricks App</text>
+  <text x="62" y="340" class="texto">FastAPI + React: eight screens, live</text>
+  <text x="62" y="357" class="texto">processing, streamed executive report</text>
+  <rect x="460" y="268" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="460" y="268" width="6" height="104" rx="3" fill="#00A972"/>
+  <text x="482" y="294" class="rotulo">TRANSLATION</text>
+  <text x="482" y="318" class="titulo">English text table</text>
+  <text x="482" y="340" class="texto">textos_en: one translation per stored text,</text>
+  <text x="482" y="357" class="texto">generated once; dates and names kept</text>
+  <rect x="880" y="268" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="880" y="268" width="6" height="104" rx="3" fill="#00A972"/>
+  <text x="902" y="294" class="rotulo">DELTA</text>
+  <text x="902" y="318" class="titulo">Policy tables and rules</text>
+  <text x="902" y="340" class="texto">apolices, parcelas, achados_compliance,</text>
+  <text x="902" y="357" class="texto">diferencas_renovacao; rules N01 to N08 in SQL</text>
+  <rect x="40" y="418" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="40" y="418" width="6" height="104" rx="3" fill="#7B61FF"/>
+  <text x="62" y="444" class="rotulo">AGENT</text>
+  <text x="62" y="468" class="titulo">Insurance agent</text>
+  <text x="62" y="490" class="texto">Claude Sonnet 5.5, tool calling: read-only SQL</text>
+  <text x="62" y="507" class="texto">or text search over the PDFs, with citations</text>
+  <rect x="460" y="418" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="460" y="418" width="6" height="104" rx="3" fill="#5A6F77"/>
+  <text x="482" y="444" class="rotulo">WAREHOUSE</text>
+  <text x="482" y="468" class="titulo">Serverless SQL warehouse</text>
+  <text x="482" y="490" class="texto">Runs the pipeline, the rules, and every query</text>
+  <text x="482" y="507" class="texto">from the app, the agent, and Genie</text>
+  <rect x="880" y="418" width="320" height="104" rx="12" class="caixa"/>
+  <rect x="880" y="418" width="6" height="104" rx="3" fill="#1D6FB8"/>
+  <text x="902" y="444" class="rotulo">GENIE</text>
+  <text x="902" y="468" class="titulo">Genie, two rooms</text>
+  <text x="902" y="490" class="texto">EN and PT over the same tables</text>
+  <text x="902" y="507" class="texto">instructions and tested example SQL</text>
+
+    <line x1="360" y1="170" x2="460" y2="170" class="linha" marker-end="url(#seta)"/>
+  <line x1="780" y1="170" x2="880" y2="170" class="linha" marker-end="url(#seta)"/>
+  <line x1="1040" y1="222" x2="1040" y2="268" class="linha" marker-end="url(#seta)"/>
+  <line x1="880" y1="320" x2="780" y2="320" class="linha" marker-end="url(#seta)"/>
+  <line x1="460" y1="320" x2="360" y2="320" class="linha" marker-end="url(#seta)"/>
+  <line x1="200" y1="372" x2="200" y2="418" class="linha" marker-end="url(#seta)"/>
+  <line x1="1040" y1="372" x2="1040" y2="418" class="linha" stroke-dasharray="5 4" marker-end="url(#seta-clara)"/>
+  <line x1="360" y1="470" x2="460" y2="470" class="linha" marker-end="url(#seta)"/>
+  <line x1="880" y1="470" x2="780" y2="470" class="linha" stroke-dasharray="5 4" marker-end="url(#seta-clara)"/>
+
+  <text x="40" y="538" font-size="11.5" fill="#4A5F67">Solid arrows: data and calls on the request path. Dashed arrows: Genie reads the same tables through the warehouse.</text>
+</svg>
