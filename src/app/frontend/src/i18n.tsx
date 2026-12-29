@@ -92,6 +92,11 @@ const PT_EN: Record<string, string> = {
   'Prazo de pagamento LATAM': 'LATAM payment term',
   'Seguradoras e corretoras homologadas': 'Approved insurers and brokers',
   'Gestão de vigência ': 'Term management ',
+  '🚨 30 dias': '🚨 30 days',
+  '🚨 60 dias': '🚨 60 days',
+  '🚨 90 dias': '🚨 90 days',
+  '⚠️ 60 dias': '⚠️ 60 days',
+  'ℹ️ 90 dias': 'ℹ️ 90 days',
 }
 
 /** Translates a status, type, or category value that comes from the data. Unknown values pass through. */

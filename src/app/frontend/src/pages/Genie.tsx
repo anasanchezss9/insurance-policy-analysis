@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ExternalLink, Loader2, Send, Sparkles } from 'lucide-react'
 import { get, post, type Overview } from '../api'
-import { currentLang, dt, useI18n } from '../i18n'
+import { currentLang, dt, tv, useI18n } from '../i18n'
 import { BehindTheScenes, Card, PageHeader } from '../components/ui'
 
 type Resp = { conversation_id: string; status: string; texto: string | null; sql: string | null; descricao: string | null; colunas: string[]; linhas: (string | null)[][] }
@@ -106,6 +106,8 @@ export default function Genie() {
 
 function fmt(v: string | null) {
   if (v == null) return <span className="text-terra-200">—</span>
+  const label = tv(v) // status and category values from the data, shown in English in EN mode
+  if (label !== v) return label
   if (/^-?\d+(\.\d+)?$/.test(v)) {
     const n = Number(v)
     return Math.abs(n) >= 1000 ? n.toLocaleString(currentLang() === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 2 }) : v

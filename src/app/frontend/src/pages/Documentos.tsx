@@ -195,7 +195,7 @@ function Parse({ d }: { d: Detalhe }) {
         </div>
       </div>
       <div>
-        <div className="font-semibold text-sm mb-2">{t('Rebuilt text (start)', 'Texto reconstruído (início)')}</div>
+        <div className="font-semibold text-sm mb-2">{t('Source text as received, in Portuguese (start)', 'Texto reconstruído (início)')}</div>
         <pre className="text-xs bg-terra-50 rounded-xl p-4 whitespace-pre-wrap max-h-[40vh] overflow-auto leading-relaxed" lang={lang === 'en' ? 'en' : 'pt-BR'}>{d.amostra_texto.replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ')}</pre>
       </div>
     </div>

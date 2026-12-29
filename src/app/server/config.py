@@ -14,7 +14,9 @@ SCHEMA = os.environ.get("SCHEMA", "analise_apolices")
 FQ = f"{CATALOG}.{SCHEMA}"
 VOLUME_PATH = f"/Volumes/{CATALOG}/{SCHEMA}/documentos"
 WAREHOUSE_ID = os.environ.get("WAREHOUSE_ID", "9fc569e6e984dcde")
+# Genie space in Portuguese (PT mode) and its English twin (EN mode): same tables, English instructions
 GENIE_SPACE_ID = os.environ.get("GENIE_SPACE_ID", "01f1df973d311ea38e7b5f7fd78eab03")
+GENIE_SPACE_ID_EN = os.environ.get("GENIE_SPACE_ID_EN", "01f203abc5b410b094db6f3d6d09479c")
 LLM_ENDPOINT = os.environ.get("LLM_ENDPOINT", "databricks-claude-sonnet-5-5")
 EXTRACTION_ENDPOINT = os.environ.get("EXTRACTION_ENDPOINT", "databricks-gpt-5-5")
 # "Hoje" das regras de vigência; tem de ser o mesmo DATA_REFERENCIA usado no pipeline
@@ -58,3 +60,7 @@ def get_token() -> str:
 def norm_lang(lang: str | None) -> str:
     """'en' (default) or 'pt'; anything else falls back to English."""
     return "pt" if (lang or "").lower() == "pt" else "en"
+
+
+def genie_space(lang: str | None) -> str:
+    return GENIE_SPACE_ID if norm_lang(lang) == "pt" else GENIE_SPACE_ID_EN

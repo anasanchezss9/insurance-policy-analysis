@@ -14,9 +14,12 @@ env:
   - name: WAREHOUSE_ID
     valueFrom: warehouse
   # A esteira não declara Genie como recurso; o service principal do app recebe
-  # CAN_RUN na sala pelo pipeline/06_grants_app.py
+  # CAN_RUN nas duas salas pelo pipeline/06_grants_app.py
   - name: GENIE_SPACE_ID
     value: 01f1df973d311ea38e7b5f7fd78eab03
+  # Twin of the room above, in English (EN mode): same tables, English instructions and samples
+  - name: GENIE_SPACE_ID_EN
+    value: 01f203abc5b410b094db6f3d6d09479c
   - name: LLM_ENDPOINT
     value: databricks-claude-sonnet-5-5
   - name: EXTRACTION_ENDPOINT

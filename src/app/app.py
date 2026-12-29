@@ -9,7 +9,8 @@ from pydantic import BaseModel
 
 from server import live
 from server.agent import run_agent
-from server.config import DATA_REFERENCIA, FQ, GENIE_SPACE_ID, LLM_ENDPOINT, VOLUME_PATH, get_workspace_client, get_workspace_host, norm_lang
+from server.config import DATA_REFERENCIA, FQ, LLM_ENDPOINT, VOLUME_PATH, genie_space, get_workspace_client, get_workspace_host, norm_lang
+from server.i18n_en import localize
 from server.llm import chat_stream
 from server.sql import clear_cache, query
 
@@ -28,26 +29,26 @@ def refresh():
 
 
 @app.get("/api/overview")
-def overview():
+def overview(lang: str = "en"):
     docs = query(f"SELECT count(*) AS documentos, sum(paginas) AS paginas, count_if(tipo_documento='apolice') AS apolices, count_if(tipo_documento='boleto') AS boletos FROM {FQ}.documentos_campos")[0]
     achados = query(f"SELECT status, count(*) AS n FROM {FQ}.achados_compliance GROUP BY status")
     diffs = query(f"SELECT status, count(*) AS n FROM {FQ}.diferencas_renovacao GROUP BY status")
     alertas = query(f"SELECT apolice_id, ramo_seguro, nome_seguradora, data_vencimento, dias_para_vencer, alerta_vencimento, situacao FROM {FQ}.painel_apolices WHERE situacao <> 'Substituída' ORDER BY dias_para_vencer")
-    return {"documentos": docs, "achados": achados, "diferencas": diffs, "alertas": alertas, "workspace": get_workspace_host(), "genie_space_id": GENIE_SPACE_ID,
+    return {"documentos": docs, "achados": achados, "diferencas": diffs, "alertas": alertas, "workspace": get_workspace_host(), "genie_space_id": genie_space(lang),
             "data_referencia": DATA_REFERENCIA.isoformat()}
 
 
 @app.get("/api/documentos")
-def documentos():
-    return query(f"""
+def documentos(lang: str = "en"):
+    return localize(query(f"""
         SELECT c.arquivo, c.ramo_pasta AS ramo, c.tipo_documento, c.paginas, c.numero_apolice, c.seguradora, c.corretora,
                c.data_emissao, c.vigencia_inicio, c.vigencia_fim, c.premio_total, c.resumo_documento, t.tamanho_bytes
         FROM {FQ}.documentos_campos c JOIN {FQ}.documentos_texto t USING (arquivo)
-        ORDER BY c.ramo_pasta, c.tipo_documento, c.arquivo""")
+        ORDER BY c.ramo_pasta, c.tipo_documento, c.arquivo"""), lang)
 
 
 @app.get("/api/documentos/{arquivo}")
-def documento(arquivo: str):
+def documento(arquivo: str, lang: str = "en"):
     rows = query(f"SELECT to_json(d.extracao) AS extracao_raw, c.ramo_pasta, c.paginas FROM {FQ}.documentos_extraidos d JOIN {FQ}.documentos_campos c USING (arquivo) WHERE arquivo = :a".replace(":a", _lit(arquivo)))
     if not rows:
         raise HTTPException(404)
@@ -58,7 +59,8 @@ def documento(arquivo: str):
         FROM {FQ}.documentos_parseados LATERAL VIEW explode(try_cast(parsed:document:elements AS ARRAY<VARIANT>)) t AS e
         WHERE arquivo = {_lit(arquivo)} GROUP BY 1 ORDER BY 2 DESC""")
     amostra = query(f"SELECT substr(texto, 1, 6000) AS amostra FROM {FQ}.documentos_texto WHERE arquivo = {_lit(arquivo)}")[0]["amostra"]
-    return {"arquivo": arquivo, "ramo": r["ramo_pasta"], "paginas": r["paginas"], "campos": json.loads(raw["result"]) if raw.get("result") else None,
+    campos = json.loads(raw["result"]) if raw.get("result") else None
+    return {"arquivo": arquivo, "ramo": r["ramo_pasta"], "paginas": r["paginas"], "campos": localize(campos, norm_lang(lang)),
             "elementos": stats, "amostra_texto": amostra}
 
 
@@ -71,28 +73,28 @@ def pdf(ramo: str, arquivo: str):
 
 
 @app.get("/api/apolices")
-def apolices():
-    return query(f"SELECT * FROM {FQ}.painel_apolices ORDER BY situacao DESC, dias_para_vencer")
+def apolices(lang: str = "en"):
+    return localize(query(f"SELECT * FROM {FQ}.painel_apolices ORDER BY situacao DESC, dias_para_vencer"), norm_lang(lang))
 
 
 @app.get("/api/achados")
-def achados():
-    return query(f"SELECT * FROM {FQ}.achados_compliance ORDER BY prioridade, apolice_id, norma")
+def achados(lang: str = "en"):
+    return localize(query(f"SELECT * FROM {FQ}.achados_compliance ORDER BY prioridade, apolice_id, norma"), norm_lang(lang))
 
 
 @app.get("/api/normas")
-def normas():
-    return query(f"SELECT * FROM {FQ}.normas_seguros ORDER BY codigo")
+def normas(lang: str = "en"):
+    return localize(query(f"SELECT * FROM {FQ}.normas_seguros ORDER BY codigo"), norm_lang(lang))
 
 
 @app.get("/api/comparacoes")
-def comparacoes():
+def comparacoes(lang: str = "en"):
     pares = query(f"SELECT * FROM {FQ}.comparacao_renovacao ORDER BY ramo DESC")
     diffs = query(f"SELECT * FROM {FQ}.diferencas_renovacao")
     resumos = query(f"SELECT DISTINCT apolice_atual, resumo_comparacao FROM {FQ}.diferencas_renovacao")
     latam = query(f"SELECT * FROM {FQ}.premios_cyber_latam ORDER BY pais")
     prazos = query(f"SELECT * FROM {FQ}.prazos_pagamento_latam ORDER BY pais")
-    return {"pares": pares, "diferencas": diffs, "resumos": {r["apolice_atual"]: r["resumo_comparacao"] for r in resumos}, "latam": latam, "prazos_latam": prazos}
+    return localize({"pares": pares, "diferencas": diffs, "resumos": {r["apolice_atual"]: r["resumo_comparacao"] for r in resumos}, "latam": latam, "prazos_latam": prazos}, norm_lang(lang))
 
 
 @app.get("/api/relatorios")
@@ -157,12 +159,14 @@ class GenieRequest(BaseModel):
 
 
 @app.post("/api/genie")
-def genie(req: GenieRequest):
+def genie(req: GenieRequest, lang: str = "en"):
+    # EN mode uses the English Genie space (answers in English); PT mode keeps the Portuguese one
+    space = genie_space(lang)
     w = get_workspace_client()
     if req.conversation_id:
-        msg = w.genie.create_message_and_wait(GENIE_SPACE_ID, req.conversation_id, req.pergunta)
+        msg = w.genie.create_message_and_wait(space, req.conversation_id, req.pergunta)
     else:
-        msg = w.genie.start_conversation_and_wait(GENIE_SPACE_ID, req.pergunta)
+        msg = w.genie.start_conversation_and_wait(space, req.pergunta)
     out = {"conversation_id": msg.conversation_id, "status": msg.status.value if msg.status else None, "texto": None, "sql": None, "descricao": None, "colunas": [], "linhas": []}
     for att in msg.attachments or []:
         if att.text and att.text.content:
@@ -170,7 +174,7 @@ def genie(req: GenieRequest):
         if att.query:
             out["sql"] = att.query.query
             out["descricao"] = att.query.description
-            res = w.genie.get_message_attachment_query_result(GENIE_SPACE_ID, msg.conversation_id, msg.id, att.attachment_id)
+            res = w.genie.get_message_attachment_query_result(space, msg.conversation_id, msg.id, att.attachment_id)
             sr = res.statement_response
             if sr and sr.manifest and sr.manifest.schema:
                 out["colunas"] = [c.name for c in sr.manifest.schema.columns]
